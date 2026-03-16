@@ -1,0 +1,69 @@
+﻿@model IEnumerable<ProyectoRecetas.Models.Receta>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser> UserManager
+
+@{
+    ViewData["Title"] = "Comunidad";
+    var userId = UserManager.GetUserId(User);
+}
+
+<div class="container py-5">
+    <div class="row align-items-center mb-5">
+        <div class="col-md-6">
+            <h1 class="display-4 fw-bold text-dark">Recetas de la <span class="text-danger">Comunidad</span></h1>
+            <p class="lead text-muted">Descubre lo que otros cocineros han compartido.</p>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-globe fa-4x text-muted mb-4"></i>
+            <h4 class="text-muted">Aún no hay recetas públicas de otros usuarios</h4>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card recipe-card h-100 shadow-sm">
+                        <span class="badge-difficulty @(item.Dificultad == Dificultad.Facil ? "bg-success" : "bg-warning") text-white shadow-sm">
+                            @item.Dificultad
+                        </span>
+
+                        <img src="@(string.IsNullOrEmpty(item.ImagenUrl) ? "https://via.placeholder.com/400x300?text=Sin+Imagen" : item.ImagenUrl)"
+                             class="card-img-top recipe-img" alt="@item.Titulo">
+
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <small class="text-muted"><i class="far fa-clock me-1"></i>@item.TiempoCoccion min</small>
+                                <!-- Autor de la receta -->
+                                <small class="text-muted">
+                                    <i class="fas fa-user me-1"></i>@(item.User?.UserName ?? "Anónimo")
+                                </small>
+                            </div>
+                            <h4 class="card-title fw-bold text-dark">@item.Titulo</h4>
+                            <p class="card-text text-muted">@(item.Descripcion.Length > 80 ? item.Descripcion.Substring(0, 80) + "..." : item.Descripcion)</p>
+                        </div>
+
+                        <div class="card-footer bg-white border-0 p-4 pt-0 d-flex justify-content-between">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-link text-decoration-none p-0 text-primary fw-bold">Leer más →</a>
+                            <!-- Solo admin puede editar/borrar recetas ajenas -->
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <div>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="text-warning me-3"><i class="fas fa-edit"></i></a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="text-danger"><i class="fas fa-trash-alt"></i></a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />

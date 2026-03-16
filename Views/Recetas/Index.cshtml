@@ -1,0 +1,139 @@
+﻿@model IEnumerable<ProyectoRecetas.Models.Receta>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser> UserManager
+
+@{
+    ViewData["Title"] = "Explorar Recetas";
+    var userId = UserManager.GetUserId(User);
+}
+
+<!-- Hero Section -->
+<div class="container py-5">
+    <div class="row align-items-center mb-5">
+        <div class="col-md-6">
+            <h1 class="display-4 fw-bold text-dark">Tu Agenda de <span class="text-danger">Recetas</span></h1>
+            <p class="lead text-muted">Descubre sabores, guarda tus creaciones y comparte con el mundo.</p>
+            <a asp-action="Create" class="btn btn-primary btn-lg shadow-sm">
+                <i class="fas fa-plus-circle me-2"></i>Nueva Receta
+            </a>
+        </div>
+        <div class="col-md-6 text-end">
+            @if (Context.Session.GetString("UltimoAcceso") != null)
+            {
+                <div class="glass-info p-3 d-inline-block shadow-sm">
+                    <small class="text-muted d-block text-uppercase fw-bold">Vuelto a ver hace poco</small>
+                    <span class="text-dark"><i class="fas fa-history me-2"></i>@Context.Session.GetString("UltimoAcceso")</span>
+                </div>
+            }
+        </div>
+    </div>
+    @if (ViewBag.UltimasBusquedas != null && ((List<string>)ViewBag.UltimasBusquedas).Any())
+    {
+        <div class="glass-info p-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <small class="text-muted fw-bold">
+                    <i class="fas fa-history me-1 text-danger"></i>Últimas búsquedas:
+                </small>
+                @foreach (var busqueda in (List<string>)ViewBag.UltimasBusquedas)
+                {
+                    <div class="d-flex align-items-center gap-1">
+                        <!-- Click en la búsqueda la aplica -->
+                        <a asp-action="Index"
+                           asp-route-buscarIngrediente="@busqueda"
+                           class="badge rounded-pill text-bg-light border border-danger text-danger text-decoration-none px-3 py-2">
+                            <i class="fas fa-search me-1"></i>@busqueda
+                        </a>
+                        <!-- Botón para borrar esa búsqueda concreta -->
+                        <a asp-action="Index"
+                           asp-route-borrarBusqueda="@busqueda"
+                           class="text-muted"
+                           title="Eliminar esta búsqueda"
+                           style="font-size:0.75rem">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    </div>
+                }
+            </div>
+            <!-- Botón para borrar todas -->
+            <a asp-action="Index" asp-route-limpiarCookie="true" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-trash me-1"></i>Borrar todo
+            </a>
+        </div>
+    }
+    <!-- Panel de Filtros -->
+    <div class="glass-info p-4 mb-5 shadow-sm">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-bold"><i class="fas fa-carrot me-2"></i>Ingrediente</label>
+                <input type="text" name="buscarIngrediente" class="form-control border-2" placeholder="Ej: Pollo, Harina..." value="@Context.Request.Query["buscarIngrediente"]">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold"><i class="fas fa-layer-group me-2"></i>Dificultad</label>
+                <select name="filtrarDificultad" class="form-select border-2" asp-items="Html.GetEnumSelectList<ProyectoRecetas.Models.Dificultad>()">
+                    <option value="">Todas</option>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-search me-2"></i>Filtrar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Limpiar</a>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold"><i class="fas fa-search me-2"></i>Título</label>
+                <input type="text" name="buscarTitulo" class="form-control border-2"
+                       placeholder="Ej: Pizza, Paella..."
+                       value="@Context.Request.Query["buscarTitulo"]">
+            </div>
+        </form>
+    </div>
+
+
+    <!-- Grid de Recetas -->
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card recipe-card h-100 shadow-sm">
+                    <!-- Badge de Dificultad -->
+                    <span class="badge-difficulty @(item.Dificultad == Dificultad.Facil ? "bg-success" : "bg-warning") text-white shadow-sm">
+                        @item.Dificultad
+                    </span>
+
+                    <img src="@(string.IsNullOrEmpty(item.ImagenUrl) ? "https://via.placeholder.com/400x300?text=Sin+Imagen" : item.ImagenUrl)"
+                         class="card-img-top recipe-img" alt="@item.Titulo">
+
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <small class="text-muted"><i class="far fa-clock me-1"></i>@item.TiempoCoccion min</small>
+                            @if (item.EsPublica)
+                            {
+                                <span class="badge rounded-pill bg-light text-success border border-success">Pública</span>
+                            }
+                            else
+                            {
+                                <span class="badge rounded-pill bg-light text-secondary border border-secondary">Privada</span>
+                            }
+                        </div>
+                        <h4 class="card-title fw-bold text-dark">@item.Titulo</h4>
+                        <p class="card-text text-muted">@(item.Descripcion.Length > 80 ? item.Descripcion.Substring(0, 80) + "..." : item.Descripcion)</p>
+                    </div>
+
+                    <div class="card-footer bg-white border-0 p-4 pt-0 d-flex justify-content-between">
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-link text-decoration-none p-0 text-primary fw-bold">Leer más →</a>
+
+                        @if (item.UserId == userId || User.IsInRole("Admin"))
+                        {
+                            <div>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="text-warning me-3"><i class="fas fa-edit"></i></a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="text-danger"><i class="fas fa-trash-alt"></i></a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Añade FontAwesome en el Layout o aquí -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">

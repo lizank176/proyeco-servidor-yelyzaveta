@@ -1,0 +1,153 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ProyectoRecetas</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ProyectoRecetas.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        .navbar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%) !important;
+            padding: 0.8rem 0;
+        }
+
+        .navbar-brand {
+            color: #fff !important;
+            font-weight: 700;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+        }
+
+            .navbar-brand span {
+                color: #e63946;
+            }
+
+        .nav-link {
+            color: rgba(255,255,255,0.85) !important;
+            font-weight: 500;
+            transition: color 0.2s;
+            padding: 0.5rem 1rem !important;
+        }
+
+            .nav-link:hover {
+                color: #e63946 !important;
+            }
+
+            .nav-link.active {
+                color: #e63946 !important;
+            }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: rgba(255,255,255,0.85) !important;
+            border-radius: 20px;
+            padding: 0.3rem 1rem !important;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+            .btn-logout:hover {
+                background: #e63946;
+                border-color: #e63946;
+                color: #fff !important;
+            }
+
+        .btn-login-nav {
+            background: #e63946;
+            color: #fff !important;
+            border-radius: 20px;
+            padding: 0.3rem 1.2rem !important;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+            .btn-login-nav:hover {
+                background: #c1121f;
+                color: #fff !important;
+            }
+
+        .user-greeting {
+            color: rgba(255,255,255,0.6) !important;
+            font-size: 0.85rem;
+            padding: 0.5rem 0.5rem !important;
+        }
+
+            .user-greeting i {
+                color: #e63946;
+            }
+
+        footer {
+            background: #1a1a2e;
+            color: rgba(255,255,255,0.5);
+            padding: 1.5rem 0;
+            margin-top: 3rem;
+        }
+
+            footer a {
+                color: rgba(255,255,255,0.5);
+                text-decoration: none;
+            }
+
+                footer a:hover {
+                    color: #e63946;
+                }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-dark shadow-sm mb-4">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Recetas" asp-action="Index">
+                    <i class="fas fa-utensils me-2" style="color:#e63946"></i>Proyecto<span>Recetas</span>
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Recetas" asp-action="Index">
+                                <i class="fas fa-home me-1"></i>Inicio
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Recetas" asp-action="MisRecetas">
+                                <i class="fas fa-book me-1"></i>Mis Recetas
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Recetas" asp-action="RecetasComunidad">
+                                <i class="fas fa-globe me-1"></i>Comunidad
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- Login Partial aquí -->
+                    @await Html.PartialAsync("_LoginPartial")
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer>
+        <div class="container text-center">
+            <i class="fas fa-utensils me-2" style="color:#e63946"></i>
+            <span>&copy; 2026 ProyectoRecetas — Hecho con <i class="fas fa-heart" style="color:#e63946"></i></span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

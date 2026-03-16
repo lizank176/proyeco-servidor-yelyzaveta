@@ -1,0 +1,55 @@
+﻿@using System.Security.Claims;
+
+@model ProyectoRecetas.Models.Receta
+
+<div class="container py-5">
+    <div class="row">
+        <!-- Columna de la Receta -->
+        <div class="col-md-7">
+            <div class="card shadow-sm p-4">
+                <img src="@Model.ImagenUrl" class="img-fluid rounded mb-3" alt="@Model.Titulo">
+                <h1>@Model.Titulo</h1>
+                <p class="lead">@Model.Descripcion</p>
+                <div class="d-flex gap-3">
+                    <span class="badge bg-primary">@Model.Dificultad</span>
+                    <span class="badge bg-secondary">@Model.TiempoCoccion min</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna de INGREDIENTES (Relación 1 a Muchos) -->
+        <div class="col-md-5">
+            <div class="card shadow-sm p-4 bg-light">
+                <h3><i class="fas fa-list"></i> Ingredientes</h3>
+
+                <ul class="list-group mb-4">
+                    @foreach (var ing in Model.Ingredientes ?? new List<Ingrediente>())
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span><strong>@ing.Cantidad</strong> @ing.Nombre</span>
+                        </li>
+                    }
+                </ul>
+
+                <!-- Formulario para añadir ingredientes uno a uno -->
+                @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || Model.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier)))
+                {
+                    <form asp-action="AgregarIngrediente" method="post" class="border-top pt-3">
+                        <input type="hidden" name="recetaId" value="@Model.Id" />
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <input type="text" name="cantidad" class="form-control" placeholder="Cant." required />
+                            </div>
+                            <div class="col-6">
+                                <input type="text" name="nombre" class="form-control" placeholder="Ingrediente" required />
+                            </div>
+                            <div class="col-2">
+                                <button type="submit" class="btn btn-success w-100">+</button>
+                            </div>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

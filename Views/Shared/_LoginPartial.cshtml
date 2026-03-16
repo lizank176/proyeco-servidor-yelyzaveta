@@ -1,0 +1,70 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<ul class="navbar-nav align-items-center gap-2">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <!-- Avatar + nombre con dropdown -->
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 user-greeting"
+               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <div style="width:32px;height:32px;border-radius:50%;background:#e63946;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;">
+                    @User.Identity?.Name?.Substring(0, 1).ToUpper()
+                </div>
+                <span style="font-size:0.85rem">@User.Identity?.Name</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0"
+                style="min-width:200px;border-radius:12px;overflow:hidden;margin-top:8px">
+                <li>
+                    <div class="px-3 py-2 border-bottom" style="background:#f8f9fa">
+                        <small class="text-muted d-block" style="font-size:0.75rem">Conectado como</small>
+                        <span style="font-size:0.85rem;font-weight:600;color:#1a1a2e">@User.Identity?.Name</span>
+                    </div>
+                </li>
+                <li>
+                    <a class="dropdown-item d-flex align-items-center gap-2 py-2"
+                       asp-area="Identity" asp-page="/Account/Manage/Index">
+                        <i class="fas fa-user-cog" style="color:#e63946;width:16px"></i>
+                        Mi perfil
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item d-flex align-items-center gap-2 py-2"
+                       asp-controller="Recetas" asp-action="MisRecetas">
+                        <i class="fas fa-book" style="color:#e63946;width:16px"></i>
+                        Mis recetas
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider my-1"></li>
+                <li>
+                    <form asp-area="Identity" asp-page="/Account/Logout"
+                          asp-route-returnUrl="@Url.Action("Index", "Recetas")">
+                        <button type="submit" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger">
+                            <i class="fas fa-sign-out-alt" style="width:16px"></i>
+                            Cerrar sesión
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link d-flex align-items-center gap-1"
+               asp-area="Identity" asp-page="/Account/Register"
+               style="color:rgba(255,255,255,0.85);font-size:0.9rem">
+                <i class="fas fa-user-plus"></i>
+                <span>Registro</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link btn-login-nav d-flex align-items-center gap-1"
+               asp-area="Identity" asp-page="/Account/Login">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Login</span>
+            </a>
+        </li>
+    }
+</ul>

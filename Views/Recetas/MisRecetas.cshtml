@@ -1,0 +1,74 @@
+﻿@model IEnumerable<ProyectoRecetas.Models.Receta>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser> UserManager
+
+@{
+    ViewData["Title"] = "Mis Recetas";
+}
+
+<div class="container py-5">
+    <div class="row align-items-center mb-5">
+        <div class="col-md-6">
+            <h1 class="display-4 fw-bold text-dark">Mis <span class="text-danger">Recetas</span></h1>
+            <p class="lead text-muted">Todas las recetas que has creado.</p>
+            <a asp-action="Create" class="btn btn-primary btn-lg shadow-sm">
+                <i class="fas fa-plus-circle me-2"></i>Nueva Receta
+            </a>
+        </div>
+    </div>
+
+    <!-- Grid de Recetas -->
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-utensils fa-4x text-muted mb-4"></i>
+            <h4 class="text-muted">Todavía no has creado ninguna receta</h4>
+            <a asp-action="Create" class="btn btn-primary mt-3">Crear mi primera receta</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card recipe-card h-100 shadow-sm">
+                        <span class="badge-difficulty @(item.Dificultad == Dificultad.Facil ? "bg-success" : "bg-warning") text-white shadow-sm">
+                            @item.Dificultad
+                        </span>
+
+                        <img src="@(string.IsNullOrEmpty(item.ImagenUrl) ? "https://via.placeholder.com/400x300?text=Sin+Imagen" : item.ImagenUrl)"
+                             class="card-img-top recipe-img" alt="@item.Titulo">
+
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <small class="text-muted"><i class="far fa-clock me-1"></i>@item.TiempoCoccion min</small>
+                                @if (item.EsPublica)
+                                {
+                                    <span class="badge rounded-pill bg-light text-success border border-success">Pública</span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill bg-light text-secondary border border-secondary">Privada</span>
+                                }
+                            </div>
+                            <h4 class="card-title fw-bold text-dark">@item.Titulo</h4>
+                            <p class="card-text text-muted">@(item.Descripcion.Length > 80 ? item.Descripcion.Substring(0, 80) + "..." : item.Descripcion)</p>
+                        </div>
+
+                        <div class="card-footer bg-white border-0 p-4 pt-0 d-flex justify-content-between">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-link text-decoration-none p-0 text-primary fw-bold">Leer más →</a>
+                            <!-- Siempre mostramos editar/borrar porque son TODAS nuestras -->
+                            <div>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="text-warning me-3"><i class="fas fa-edit"></i></a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="text-danger"><i class="fas fa-trash-alt"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />

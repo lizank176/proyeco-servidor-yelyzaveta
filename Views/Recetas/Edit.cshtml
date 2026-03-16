@@ -1,0 +1,75 @@
+﻿@model ProyectoRecetas.Models.Receta
+
+@{
+    ViewData["Title"] = "Editar Receta";
+}
+
+<h2>Editar Receta</h2>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="UserId" />         
+            <input type="hidden" asp-for="FechaCreacion" />  
+            <input type="hidden" asp-for="ImagenUrl" />      
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!-- IMPORTANTE: El ID debe estar oculto para que el controlador sepa qué receta actualizas -->
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group mb-3">
+                <label asp-for="Titulo" class="control-label"></label>
+                <input asp-for="Titulo" class="form-control" />
+                <span asp-validation-for="Titulo" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Descripcion" class="control-label"></label>
+                <textarea asp-for="Descripcion" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Descripcion" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="TiempoCoccion" class="control-label"></label>
+                <input asp-for="TiempoCoccion" class="form-control" />
+                <span asp-validation-for="TiempoCoccion" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Dificultad" class="control-label"></label>
+                <select asp-for="Dificultad" class="form-control" asp-items="Html.GetEnumSelectList<ProyectoRecetas.Models.Dificultad>()"></select>
+                <span asp-validation-for="Dificultad" class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" asp-for="EsPublica" />
+                <label class="form-check-label" asp-for="EsPublica">
+                    ¿Hacer pública esta receta?
+                </label>
+            </div>
+
+            <div class="form-group mb-4">
+                <label class="control-label">Actualizar Foto (Opcional)</label>
+                <!-- Si no sube nada, mantendremos la foto vieja (lógica que pusimos en el controlador) -->
+                <input type="file" name="foto" class="form-control" accept="image/*" />
+                @if (!string.IsNullOrEmpty(Model.ImagenUrl))
+                {
+                    <small class="text-muted d-block mt-2">Ya tienes una foto guardada. Sube una nueva solo si quieres cambiarla.</small>
+                    <img src="@Model.ImagenUrl" alt="Foto actual" style="width:100px; margin-top:10px; border-radius:5px;" />
+                }
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Guardar Cambios" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
